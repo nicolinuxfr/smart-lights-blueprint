@@ -81,13 +81,6 @@ The automation automatically calculates two curves, one for brightness and one f
 
 When adaptive lighting turns several lights on or reapplies settings after an adaptive mode change, the automation splits the per-light commands across four bounded parallel branches. A slow light or integration can still delay lights assigned to the same branch, but it no longer blocks the whole group.
 
-#### Specific settings at night
-
-Check the box to apply different settings at night. By default, the minimum values selected above are used. If you prefer other values, enable the option and choose the temperature and brightness below.
-
-> [!NOTE]
-> By default, night depends on the sun and is calculated automatically by Home Assistant. The automation still takes your preferences into account, as defined later in the automation.
-
 #### Control entity
 
 Same principle as with automatic turn-on and turn-off: choose an `input_boolean` entity that disables adaptive lighting when it is itself disabled. In that case, the last setting is kept as long as it stays inactive.
@@ -95,7 +88,7 @@ Same principle as with automatic turn-on and turn-off: choose an `input_boolean`
 The following two options are tied to it:
 
 - **Automatic re-activation**: by default, the automation does not manage the control entity, but if you want, it can be re-enabled once all managed lights are off.
-- **Disable on color mode**: when this option is enabled, the control entity is automatically disabled if one light switches to color mode. The idea here is that the automation only manages white light, but you can temporarily enable colors and keep them until the control entity is enabled again.
+- **Disable on color mode**: when enabled, the automation disables the control entity if a managed light switches to color. Lights managed in night color or using a color mode to emulate adaptive white stay managed.
 
 These two options can be enabled at the same time. In that case, the lights return to white after they turn off.
 
@@ -105,39 +98,31 @@ Select a weather entity to enable a slight adjustment to white temperature and b
 
 ### Night mode
 
-The automation handles day and night differently, with two opposite goals that you can choose depending on your preferences. This section also defines what counts as night, with several options to adapt the automation to as many needs as possible.
+This section controls when sensors can turn lights on and which lighting settings apply at night.
 
 #### Automatic turn-on
 
-By default, the automation only runs during the day, which means the lights do not turn on automatically at night. Change this setting to invert its behavior and activate the lights only at night, or to keep the automation active all the time.
+Choose **Turn-on during the day** (the default), **Turn-on at night**, or **Always turn on**. For automatic turn-on, any one of the configured criteria is enough to count as night:
 
-> [!NOTE]
-> To be clear, this only concerns automatic turn-on from a sensor. By design, turn-on through the entity managed by a switch always remains available: if you press a switch, you always want to turn the lights on or off.
+- **Sun position**: the sun is below the horizon, if the option is enabled.
+- **Illuminance sensors**: the measured illuminance is below the threshold (30 lux by default). If several sensors are selected, their readings are averaged.
+- **Night mode entity**: the selected helper (`input_boolean`) or binary sensor (`binary_sensor`) is on.
 
-#### Use sun position
+Switch-controlled turn-on remains available at any time. The illuminance threshold applies only to automatic turn-on.
 
-By default, the automation uses the sun position provided by Home Assistant to determine whether it is day or night. As soon as the sun is up, it is day. As soon as it has set, it is night.
+#### Specific settings at night
 
-You can disable this option, provided that you configure one of the two other methods used to determine whether it is night.
+Enable adaptive lighting, then turn on **Specific settings at night** and choose a brightness and light type.
 
-#### Illuminance sensors (optional)
+- **White** (the default): choose a white temperature. It applies when the night mode entity is on or the sun is below the horizon with the sun option enabled.
+- **Color**: choose a color. It applies to compatible lights only while the night mode entity is on. Lights that support white temperature only use the configured white temperature during that time.
 
-First alternative method: choose illuminance sensors for night mode. If you select several sensors, the automation automatically calculates the average value.
-
-The next field lets you define the brightness threshold from which it becomes day (30 lux by default). Any lower value is considered night.
-
-#### Night mode entity (optional)
-
-Second alternative method: an `input_boolean` entity or a `binary_sensor` that determines night mode when the entity or sensor is active.
-
-> [!TIP]
-> These three methods are not mutually exclusive and you can use them at the same time. In that case, night mode is active as soon as at least one criterion is true.
+The usual adaptive settings resume when the night settings stop applying. For example, with **Turn-on at night** and **Color**, a dark room can allow automatic turn-on while the night mode entity is off. In that case, the lights turn on with adaptive white light.
 
 ## Limitations
 
 This blueprint intentionally does not handle some adaptive-lighting features:
 
-- No color handling: only white temperature and brightness are adjusted throughout the day.
 - No alternative curve presets: the selected parameters are the ones that match my needs.
 - No manual start and end times: only sunrise and sunset at your home location are used.
 

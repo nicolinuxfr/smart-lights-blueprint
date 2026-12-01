@@ -17,6 +17,8 @@ k_day: !input kelvin_day
 night_adaptive_enabled: !input night_adaptive_enabled
 nm_brightness: !input night_mode_brightness
 nm_kelvin: !input night_mode_kelvin
+night_mode_light_type: !input night_mode_light_type
+night_mode_rgb: !input night_mode_rgb
 enable_adaptive: !input enable_adaptive
 night_mode_entity_active: >-
   {{ night_mode_entity_id not in ['', none]
@@ -34,14 +36,23 @@ low_illuminance_active: >-
     ) %}
     {{ average < thr }}
   {% endif %}
-is_night_mode: >-
-  {{ ((use_ha_sun_night | bool) and is_state('sun.sun', 'below_horizon'))
+sun_night_active: >-
+  {{ (use_ha_sun_night | bool) and is_state('sun.sun', 'below_horizon') }}
+auto_on_night: >-
+  {{ (sun_night_active | bool)
      or (low_illuminance_active | bool)
      or (night_mode_entity_active | bool) }}
+night_rgb_selected: >-
+  {{ (enable_adaptive | bool)
+     and (night_adaptive_enabled | bool)
+     and night_mode_light_type == 'color'
+     and night_mode_entity_id not in ['', none] }}
 night_adaptive_active: >-
   {{ (enable_adaptive | bool)
      and (night_adaptive_enabled | bool)
-     and (is_night_mode | bool) }}
+     and ((night_mode_entity_active | bool)
+          or ((sun_night_active | bool) and night_mode_light_type != 'color')) }}
+color_modes: ['xy', 'hs', 'rgb', 'rgbw', 'rgbww']
 restore_on_off: !input restore_on_off
 disable_on_color: !input disable_on_color
 auto_onoff_enabled: >-

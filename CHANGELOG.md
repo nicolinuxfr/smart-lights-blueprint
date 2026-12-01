@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12
+
+- Change the way night mode is handled. It's a specific setting now, and you can set a color (like red). Only activated with the night entity, not the sun or lux for now.
+
 ## 2026.7
 
 - Speed up the automation when slow devices (e.g. Bluetooth one) are controlled through the automation.

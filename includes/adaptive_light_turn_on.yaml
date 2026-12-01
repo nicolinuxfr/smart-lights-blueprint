@@ -52,6 +52,26 @@
                             {{ (1000000 / [clamped_kelvin_0 | float(1), 1] | max) | round(0) | int }}
                       - choose:
                           - conditions:
+                              - >-
+                                {{ (modes_0 | select('in', color_modes) | list | count > 0)
+                                   and ((effective_rgb | count > 0) or ((night_rgb_selected | bool) and 'color_temp' not in modes_0)) }}
+                            sequence:
+                              - action: light.turn_on
+                                continue_on_error: true
+                                target:
+                                  entity_id: "{{ current_light_0 }}"
+                                data: >-
+                                  {% set night_ended = effective_rgb and not is_state(night_mode_entity_id, 'on') %}
+                                  {% set brightness = target_brightness if night_ended else effective_brightness %}
+                                  {% set kelvin = clamped_kelvin_0 %}
+                                  {% if night_ended %}
+                                    {% set kelvin = [min_k_0, [target_kelvin, max_k_0] | min] | max if min_k_0 > 0 and max_k_0 > 0 else target_kelvin %}
+                                  {% endif %}
+                                  {% set settings = {'transition': 1, 'brightness_pct': brightness | int(0)} %}
+                                  {% set color = {'rgb_color': effective_rgb} if effective_rgb and not night_ended
+                                     else {'color_temp_kelvin': kelvin | int(0)} %}
+                                  {{ dict(settings, **color) }}
+                          - conditions:
                               - "{{ (supports_brightness_0 | bool) and (supports_ct_0 | bool) and (force_ct_mode_switch_0 | bool) and (prefers_mired_ct_0 | bool) }}"
                             sequence:
                               - action: light.turn_on
@@ -212,6 +232,26 @@
                           clamped_mired_1: >
                             {{ (1000000 / [clamped_kelvin_1 | float(1), 1] | max) | round(0) | int }}
                       - choose:
+                          - conditions:
+                              - >-
+                                {{ (modes_1 | select('in', color_modes) | list | count > 0)
+                                   and ((effective_rgb | count > 0) or ((night_rgb_selected | bool) and 'color_temp' not in modes_1)) }}
+                            sequence:
+                              - action: light.turn_on
+                                continue_on_error: true
+                                target:
+                                  entity_id: "{{ current_light_1 }}"
+                                data: >-
+                                  {% set night_ended = effective_rgb and not is_state(night_mode_entity_id, 'on') %}
+                                  {% set brightness = target_brightness if night_ended else effective_brightness %}
+                                  {% set kelvin = clamped_kelvin_1 %}
+                                  {% if night_ended %}
+                                    {% set kelvin = [min_k_1, [target_kelvin, max_k_1] | min] | max if min_k_1 > 0 and max_k_1 > 0 else target_kelvin %}
+                                  {% endif %}
+                                  {% set settings = {'transition': 1, 'brightness_pct': brightness | int(0)} %}
+                                  {% set color = {'rgb_color': effective_rgb} if effective_rgb and not night_ended
+                                     else {'color_temp_kelvin': kelvin | int(0)} %}
+                                  {{ dict(settings, **color) }}
                           - conditions:
                               - "{{ (supports_brightness_1 | bool) and (supports_ct_1 | bool) and (force_ct_mode_switch_1 | bool) and (prefers_mired_ct_1 | bool) }}"
                             sequence:
@@ -374,6 +414,26 @@
                             {{ (1000000 / [clamped_kelvin_2 | float(1), 1] | max) | round(0) | int }}
                       - choose:
                           - conditions:
+                              - >-
+                                {{ (modes_2 | select('in', color_modes) | list | count > 0)
+                                   and ((effective_rgb | count > 0) or ((night_rgb_selected | bool) and 'color_temp' not in modes_2)) }}
+                            sequence:
+                              - action: light.turn_on
+                                continue_on_error: true
+                                target:
+                                  entity_id: "{{ current_light_2 }}"
+                                data: >-
+                                  {% set night_ended = effective_rgb and not is_state(night_mode_entity_id, 'on') %}
+                                  {% set brightness = target_brightness if night_ended else effective_brightness %}
+                                  {% set kelvin = clamped_kelvin_2 %}
+                                  {% if night_ended %}
+                                    {% set kelvin = [min_k_2, [target_kelvin, max_k_2] | min] | max if min_k_2 > 0 and max_k_2 > 0 else target_kelvin %}
+                                  {% endif %}
+                                  {% set settings = {'transition': 1, 'brightness_pct': brightness | int(0)} %}
+                                  {% set color = {'rgb_color': effective_rgb} if effective_rgb and not night_ended
+                                     else {'color_temp_kelvin': kelvin | int(0)} %}
+                                  {{ dict(settings, **color) }}
+                          - conditions:
                               - "{{ (supports_brightness_2 | bool) and (supports_ct_2 | bool) and (force_ct_mode_switch_2 | bool) and (prefers_mired_ct_2 | bool) }}"
                             sequence:
                               - action: light.turn_on
@@ -535,6 +595,26 @@
                             {{ (1000000 / [clamped_kelvin_3 | float(1), 1] | max) | round(0) | int }}
                       - choose:
                           - conditions:
+                              - >-
+                                {{ (modes_3 | select('in', color_modes) | list | count > 0)
+                                   and ((effective_rgb | count > 0) or ((night_rgb_selected | bool) and 'color_temp' not in modes_3)) }}
+                            sequence:
+                              - action: light.turn_on
+                                continue_on_error: true
+                                target:
+                                  entity_id: "{{ current_light_3 }}"
+                                data: >-
+                                  {% set night_ended = effective_rgb and not is_state(night_mode_entity_id, 'on') %}
+                                  {% set brightness = target_brightness if night_ended else effective_brightness %}
+                                  {% set kelvin = clamped_kelvin_3 %}
+                                  {% if night_ended %}
+                                    {% set kelvin = [min_k_3, [target_kelvin, max_k_3] | min] | max if min_k_3 > 0 and max_k_3 > 0 else target_kelvin %}
+                                  {% endif %}
+                                  {% set settings = {'transition': 1, 'brightness_pct': brightness | int(0)} %}
+                                  {% set color = {'rgb_color': effective_rgb} if effective_rgb and not night_ended
+                                     else {'color_temp_kelvin': kelvin | int(0)} %}
+                                  {{ dict(settings, **color) }}
+                          - conditions:
                               - "{{ (supports_brightness_3 | bool) and (supports_ct_3 | bool) and (force_ct_mode_switch_3 | bool) and (prefers_mired_ct_3 | bool) }}"
                             sequence:
                               - action: light.turn_on
@@ -686,6 +766,26 @@
               clamped_mired: >
                 {{ (1000000 / [clamped_kelvin | float(1), 1] | max) | round(0) | int }}
           - choose:
+              - conditions:
+                  - >-
+                    {{ (modes | select('in', color_modes) | list | count > 0)
+                       and ((effective_rgb | count > 0) or ((night_rgb_selected | bool) and 'color_temp' not in modes)) }}
+                sequence:
+                  - action: light.turn_on
+                    continue_on_error: true
+                    target:
+                      entity_id: "{{ current_light }}"
+                    data: >-
+                      {% set night_ended = effective_rgb and not is_state(night_mode_entity_id, 'on') %}
+                      {% set brightness = target_brightness if night_ended else effective_brightness %}
+                      {% set kelvin = clamped_kelvin %}
+                      {% if night_ended %}
+                        {% set kelvin = [min_k, [target_kelvin, max_k] | min] | max if min_k > 0 and max_k > 0 else target_kelvin %}
+                      {% endif %}
+                      {% set settings = {'transition': 1, 'brightness_pct': brightness | int(0)} %}
+                      {% set color = {'rgb_color': effective_rgb} if effective_rgb and not night_ended
+                         else {'color_temp_kelvin': kelvin | int(0)} %}
+                      {{ dict(settings, **color) }}
               - conditions:
                   - "{{ (supports_brightness | bool) and (supports_ct | bool) and (force_ct_mode_switch | bool) and (prefers_mired_ct | bool) }}"
                 sequence:

@@ -1,5 +1,25 @@
 - choose:
     - conditions:
+        - >-
+          {{ (modes | select('in', color_modes) | list | count > 0)
+             and ((effective_rgb | count > 0) or ((night_rgb_selected | bool) and 'color_temp' not in modes)) }}
+      sequence:
+        - action: light.turn_on
+          continue_on_error: true
+          target:
+            entity_id: "{{ current_light }}"
+          data: >-
+            {% set night_ended = effective_rgb and not is_state(night_mode_entity_id, 'on') %}
+            {% set brightness = target_brightness if night_ended else effective_brightness %}
+            {% set kelvin = clamped_kelvin %}
+            {% if night_ended %}
+              {% set kelvin = [min_k, [target_kelvin, max_k] | min] | max if min_k > 0 and max_k > 0 else target_kelvin %}
+            {% endif %}
+            {% set settings = {'transition': 15, 'brightness_pct': brightness | int(0)} %}
+            {% set color = {'rgb_color': effective_rgb} if effective_rgb and not night_ended
+               else {'color_temp_kelvin': kelvin | int(0)} %}
+            {{ dict(settings, **color) }}
+    - conditions:
         - >
           {{ trigger.id == 'tick'
              and (supports_brightness | bool)

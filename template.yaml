@@ -59,9 +59,9 @@ action:
                 {% if mode == 'always' %}
                   true
                 {% elif mode == 'night' %}
-                  {{ is_night_mode | bool }}
+                  {{ auto_on_night | bool }}
                 {% else %}
-                  {{ not (is_night_mode | bool) }}
+                  {{ not (auto_on_night | bool) }}
                 {% endif %}
           - condition: "{{ sensors_active | bool }}"
           - condition: "{{ controls_valid | bool }}"
@@ -168,6 +168,7 @@ action:
                   [[include:adaptive_variables.yaml]]
               - variables:
                   effective_brightness: 1
+                  effective_rgb: []
                   target_lights: >-
                     {{ expand(expanded_light_entities)
                        | selectattr('state', 'eq', 'on')
@@ -277,6 +278,7 @@ action:
                       [[include:adaptive_variables.yaml]]
                   - variables:
                       effective_brightness: 1
+                      effective_rgb: []
                       target_lights: >-
                         {{ expand(expanded_light_entities)
                            | selectattr('state', 'eq', 'on')
@@ -430,7 +432,6 @@ action:
               - sun_event
               - auto_mode_enabled
               - night_mode_changed
-              - night_lux_changed
               - automations_reload_service
           - >
             {% if trigger.id == 'auto_mode_enabled' %}
@@ -474,17 +475,22 @@ action:
                    | selectattr('state', 'eq', 'on')
                    | map(attribute='entity_id')
                    | list }}
-              color_mode_lights: >
-                {{ expand(expanded_light_entities)
-                   | selectattr('state', 'eq', 'on')
-                   | rejectattr('attributes.color_mode', 'in', [none, 'unknown', 'unavailable', 'color_temp', 'white', 'brightness', 'onoff'])
-                   | map(attribute='entity_id')
-                   | list }}
           - condition: "{{ on_lights | count > 0 }}"
           - if:
               - "{{ trigger.id == 'tick' }}"
               - "{{ disable_on_color | bool }}"
-              - "{{ color_mode_lights | count > 0 }}"
+              - >-
+                {% set ns = namespace(has_manual_color=false) %}
+                {% for light in expand(on_lights) if light.attributes.color_mode in color_modes %}
+                  {% set modes = light.attributes.supported_color_modes | default([], true) %}
+                  {% set managed_color = (night_rgb_selected | bool)
+                     and ((night_mode_entity_active | bool) or 'color_temp' not in modes)
+                     and (modes | select('in', color_modes) | list | count > 0) %}
+                  {% if not managed_color %}
+                    {% set ns.has_manual_color = true %}
+                  {% endif %}
+                {% endfor %}
+                {{ ns.has_manual_color }}
             then:
               - action: input_boolean.turn_off
                 target:

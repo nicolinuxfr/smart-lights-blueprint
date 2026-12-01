@@ -81,13 +81,6 @@ L'automatisation calcule automatiquement deux courbes, une pour la luminosité e
 
 Quand l'éclairage adaptatif allume plusieurs lumières ou réapplique les réglages après un changement de mode adaptatif, l'automatisation répartit les commandes par lampe dans quatre branches parallèles bornées. Une lampe ou une intégration lente peut encore retarder les lampes affectées à la même branche, mais elle ne bloque plus tout le groupe.
 
-#### Réglages spécifiques la nuit
-
-Cochez la case pour appliquer des réglages différents la nuit. Par défaut, les valeurs minimales sélectionnées précédemment sont utilisées. Si vous préférez d'autres valeurs, cochez l'option et choisissez la température et la luminosité en-dessous.
-
-> [!NOTE]
-> Par défaut, la nuit dépend du soleil et elle est calculée automatiquement par Home Assistant. L'automatisation tient toutefois compte de vos préférences, définies dans la suite de l'automatisation.
-
 #### Entité de contrôle
 
 Même principe que pour l'allumage et l'extinction automatique, choisissez une entité de type entrée logique (`input_boolean`) qui désactivera l'éclairage adaptatif si elle est elle-même désactivée. Le cas échéant, le dernier réglage sera maintenu tant qu'elle restera inactive.
@@ -95,7 +88,7 @@ Même principe que pour l'allumage et l'extinction automatique, choisissez une e
 Les deux options suivantes sont liées à celle-ci : 
 
 - **Réactivation automatique** : par défaut, l'automatisation ne gère pas l'entité de contrôle, mais si vous le souhaitez, elle peut être réactivée dès lors que les lumières contrôlées sont toutes éteintes ;
-- **Désactiver avec de la couleur** : en cochant cette option, l'entité de contrôle sera automatiquement désactivée si une lumière passe aux couleurs. L'idée ici étant que l'automatisation ne gère que le blanc, mais vous pouvez activer temporairement des couleurs et les maintenir tant que l'entité de contrôle n'est pas réactivée.
+- **Désactiver avec de la couleur** : en cochant cette option, l’entité de contrôle est automatiquement désactivée si une lumière gérée passe en mode couleur. Les lampes pilotées en couleur la nuit ou dont le blanc adaptatif est simulé en couleur restent gérées.
 
 Ces deux options peuvent être activées en même temps, auquel cas les lumières reviendront au blanc après leur extinction.
 
@@ -105,39 +98,31 @@ Sélectionnez une entité de type météo pour activer un léger ajustement de l
 
 ### Mode nuit
 
-L'automatisation gère différemment le jour et la nuit, avec deux objectifs opposés, à choisir en fonction de vos préférences. Cette section permet aussi de définir ce qu'est la nuit, avec plusieurs options pour adapter l'automatisation à un maximum de besoins.
+Cette section définit quand les capteurs peuvent allumer les lumières et quels réglages d’éclairage appliquer la nuit.
 
 #### Allumage automatique
 
-Par défaut, l'automatisation ne travaille que de jour, ce qui veut dire que les lumières ne s'allument pas de nuit. Changez ce paramètre pour inverser son comportement et n'activer les lumières que de nuit, ou alors pour activer l'automatisation en permanence. 
+Choisissez **Allumage la journée** (par défaut), **Allumage la nuit** ou **Allumage permanent**. Pour cet allumage, un seul des critères configurés suffit pour qu’il fasse nuit :
 
-> [!NOTE]
-> Précisons que cela ne concerne que l'allumage automatique des lumières à partir d'un capteur. Par choix, l'allumage par l'entité gérée par un interrupteur est fonctionnel en permanence : si vous cliquez sur un interrupteur, vous voulez toujours allumer ou éteindre les lumières. 
+- **Position du soleil** : le soleil est sous l’horizon, si l’option est activée.
+- **Capteurs de luminosité** : la mesure est inférieure au seuil (30 lux par défaut). Si plusieurs capteurs sont sélectionnés, leur moyenne est utilisée.
+- **Entité de mode nuit** : l’entrée logique (`input_boolean`) ou le capteur binaire (`binary_sensor`) est actif.
 
-#### Utiliser la position du soleil
+L’allumage par interrupteur reste disponible à toute heure. Le seuil de luminosité sert uniquement à l’allumage automatique.
 
-Par défaut, l'automatisation utilise la position du soleil fournie par Home Assistant pour déterminer s'il fait jour ou nuit. Dès que le soleil est levé, il fait jour, dès qu'il est couché, il fait nuit. 
+#### Réglages spécifiques la nuit
 
-Vous pouvez décocher l'option, à condition toutefois de configurer une des deux autres méthodes pour déterminer qu'il fait nuit.
+Activez l’éclairage adaptatif, puis cochez **Réglages spécifiques la nuit** et choisissez une luminosité et un type d’éclairage.
 
-#### Capteurs de luminosité (optionnel)
+- **Blanc** (par défaut) : choisissez une température de blanc. Elle s’applique quand l’entité de mode nuit est active ou quand le soleil est sous l’horizon si l’option solaire est activée.
+- **Couleur** : choisissez une couleur. Elle s’applique aux lampes compatibles uniquement quand l’entité de mode nuit est active. Pendant ce temps, les lampes qui acceptent un réglage des blancs utilisent la température choisie si elles ne peuvent pas afficher la couleur.
 
-Première méthode alternative : choisissez des capteurs de luminosité pour le mode nuit. Si vous sélectionnez plusieurs capteurs, l'automatisation calculera automatiquement la valeur moyenne.
-
-Le champ suivant permet de déterminer le seuil de luminosité à partir duquel il fait jour (30 lux par défaut). Toute valeur inférieure sera alors considérée comme nuit.
-
-#### Entité mode nuit (optionnel)
-
-Deuxième méthode alternative : une entité de type entrée logique (`input_boolean`) ou un capteur binaire (`binary_sensor`) qui détermine le mode nuit quand l'entité ou le capteur est actif.
-
-> [!TIP]
-> Ces trois méthodes ne sont pas exclusives et vous pouvez les utiliser en même temps. Dans ce cas, le mode nuit est actif dès lors qu'au moins un critère est vrai. 
+L’éclairage adaptatif reprend ses réglages habituels quand le réglage de nuit cesse de s’appliquer. Par exemple, avec **Allumage la nuit** et **Couleur**, une pièce sombre peut autoriser l’allumage automatique même si l’entité de mode nuit est inactive. Dans ce cas, les lumières s’allument avec le blanc adaptatif.
 
 ## Limites
 
 Ce blueprint ne gère volontairement pas certaines fonctionnalités liées à l'éclairage adaptatif : 
 
-- Pas de gestion des couleurs, seule la température du blanc et la luminosité sont ajustés tout au long de la journée ;
 - Pas de réglages différents des courbes, les paramètres retenus sont ceux qui conviennent à mes besoins ;
 - Pas d’ajustements possibles sur les heures de début et fin, seules les heures de lever et coucher du soleil à la position de votre domicile sont utilisées.
 

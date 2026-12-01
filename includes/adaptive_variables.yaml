@@ -120,3 +120,5 @@ effective_brightness: >
   {{ nm_brightness | int(20) if (night_adaptive_active | bool) else target_brightness | int(0) }}
 effective_kelvin: >
   {{ nm_kelvin | int(2200) if (night_adaptive_active | bool) else target_kelvin | int(0) }}
+effective_rgb: >-
+  {{ night_mode_rgb if (night_rgb_selected | bool) and (night_mode_entity_active | bool) else [] }}
