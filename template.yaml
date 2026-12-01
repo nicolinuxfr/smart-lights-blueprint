@@ -46,9 +46,6 @@ action:
                 {% else %}
                   {{ trigger.from_state is not none and trigger.from_state.state not in ['unavailable', 'unknown'] }}
                 {% endif %}
-              adaptive_mode_active: >-
-                {{ auto_mode_input_entity in ['', none]
-                   or is_state(auto_mode_input_entity, 'on') }}
               controls_valid: >-
                 {% set controls_off = control_entities_off %}
                 {% set off_ok = controls_off in (none, [], '')
@@ -72,8 +69,7 @@ action:
           - condition: "{{ controls_valid | bool }}"
           - condition: "{{ turn_on_allowed | bool }}"
           - if:
-              - "{{ enable_adaptive | bool }}"
-              - "{{ adaptive_mode_active | bool }}"
+              - "{{ (adaptive_lighting_active | bool) or (night_lighting_active | bool) }}"
             then:
               - variables:
                   [[include:adaptive_variables.yaml]]
@@ -261,9 +257,6 @@ action:
               all_target_lights_on: >-
                 {{ (target_lights_count | int(0)) > 0
                    and (target_lights_on_count | int(0)) == (target_lights_count | int(0)) }}
-              adaptive_mode_active: >-
-                {{ auto_mode_input_entity in ['', none]
-                   or is_state(auto_mode_input_entity, 'on') }}
           - condition: "{{ switch_event_valid | bool }}"
           - if:
               - "{{ switch_turning_off | bool }}"
@@ -348,8 +341,7 @@ action:
                   - "{{ not (all_target_lights_on | bool) }}"
                 then:
                   - if:
-                      - "{{ enable_adaptive | bool }}"
-                      - "{{ adaptive_mode_active | bool }}"
+                      - "{{ (adaptive_lighting_active | bool) or (night_lighting_active | bool) }}"
                     then:
                       - variables:
                           [[include:adaptive_variables.yaml]]
@@ -403,13 +395,10 @@ action:
               - stop: "Restored control entity after all lights turned off"
 
       - conditions:
-          - "{{ enable_adaptive | bool }}"
+          - "{{ (adaptive_lighting_active | bool) or (night_lighting_active | bool) }}"
           - condition: trigger
             id:
               - lights_any_on
-          - >
-            {{ auto_mode_input_entity in ['', none]
-               or is_state(auto_mode_input_entity, 'on') }}
         sequence:
           - variables:
               on_lights: >
@@ -430,7 +419,7 @@ action:
               adaptive_parallel_turn_on: false
 
       - conditions:
-          - "{{ enable_adaptive | bool }}"
+          - "{{ (adaptive_lighting_active | bool) or (night_lighting_active | bool) }}"
           - condition: trigger
             id:
               - tick
@@ -470,9 +459,6 @@ action:
             {% else %}
               true
             {% endif %}
-          - >
-            {{ auto_mode_input_entity in ['', none]
-               or is_state(auto_mode_input_entity, 'on') }}
         sequence:
           - variables:
               on_lights: >
@@ -483,6 +469,7 @@ action:
           - condition: "{{ on_lights | count > 0 }}"
           - if:
               - "{{ trigger.id == 'tick' }}"
+              - "{{ not (night_lighting_active | bool) }}"
               - "{{ disable_on_color | bool }}"
               - >-
                 {% set ns = namespace(has_manual_color=false) %}

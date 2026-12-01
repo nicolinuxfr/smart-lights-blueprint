@@ -1,6 +1,6 @@
 now_ts: "{{ as_timestamp(now()) }}"
-next_rising_ts: "{{ as_timestamp(state_attr('sun.sun', 'next_rising')) }}"
-next_setting_ts: "{{ as_timestamp(state_attr('sun.sun', 'next_setting')) }}"
+next_rising_ts: "{{ as_timestamp(state_attr('sun.sun', 'next_rising'), 0) }}"
+next_setting_ts: "{{ as_timestamp(state_attr('sun.sun', 'next_setting'), 0) }}"
 day_offset_s: 2700
 sunrise_ts: >
   {% set nr = next_rising_ts | float(0) %}
@@ -117,8 +117,8 @@ target_kelvin: >
   {% set adjusted = base + (weather_kelvin_offset | float(0)) %}
   {{ [k_min, [adjusted, k_max] | min] | max | round(0) | int }}
 effective_brightness: >
-  {{ nm_brightness | int(20) if (night_adaptive_active | bool) else target_brightness | int(0) }}
+  {{ nm_brightness | int(20) if (night_lighting_active | bool) else target_brightness | int(0) }}
 effective_kelvin: >
-  {{ nm_kelvin | int(2200) if (night_adaptive_active | bool) else target_kelvin | int(0) }}
+  {{ nm_kelvin | int(2200) if (night_lighting_active | bool) else target_kelvin | int(0) }}
 effective_rgb: >-
   {{ night_mode_rgb if (night_rgb_selected | bool) and (night_mode_entity_active | bool) else [] }}

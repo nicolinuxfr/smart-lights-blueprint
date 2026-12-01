@@ -7,7 +7,6 @@ light_threshold: !input light_threshold
 control_entities_off: !input control_entities_off
 auto_mode_input_entity: !input auto_mode_boolean
 auto_on_mode: !input auto_on_mode
-use_ha_sun_night: !input use_ha_sun_night
 weather_entity_id: !input weather_entity
 night_mode_entity_id: !input night_mode_entity
 b_night: !input brightness_night
@@ -18,8 +17,6 @@ night_adaptive_enabled: !input night_adaptive_enabled
 nm_brightness: !input night_mode_brightness
 # Existing automations supply a temperature to this input. The selector supplies a mapping.
 night_mode_appearance: !input night_mode_kelvin
-legacy_night_mode_light_type: !input night_mode_light_type
-legacy_night_mode_rgb: !input night_mode_rgb
 night_mode_light_type: >-
   {% if night_mode_appearance is mapping %}
     {% set choice = night_mode_appearance.get('active_choice') %}
@@ -27,7 +24,7 @@ night_mode_light_type: >-
     {{ 'color' if choice == '[[input.night_mode_light_type.option.color]]'
        or (value is sequence and value is not string) else 'white' }}
   {% else %}
-    {{ legacy_night_mode_light_type }}
+    white
   {% endif %}
 nm_kelvin: >-
   {% if night_mode_appearance is mapping %}
@@ -38,11 +35,14 @@ nm_kelvin: >-
 night_mode_rgb: >-
   {% if night_mode_appearance is mapping %}
     {{ night_mode_appearance.values() | select('sequence') | reject('string')
-       | first | default(legacy_night_mode_rgb) }}
+       | first | default([255, 0, 0]) }}
   {% else %}
-    {{ legacy_night_mode_rgb }}
+    {{ [] }}
   {% endif %}
 enable_adaptive: !input enable_adaptive
+adaptive_lighting_active: >-
+  {{ (enable_adaptive | bool)
+     and (auto_mode_input_entity in ['', none] or is_state(auto_mode_input_entity, 'on')) }}
 night_mode_entity_active: >-
   {{ night_mode_entity_id not in ['', none]
      and is_state(night_mode_entity_id, 'on') }}
@@ -50,16 +50,14 @@ night_active: >-
   {% if night_mode_entity_id not in ['', none] %}
     {{ night_mode_entity_active | bool }}
   {% else %}
-    {{ (use_ha_sun_night | bool) and is_state('sun.sun', 'below_horizon') }}
+    {{ is_state('sun.sun', 'below_horizon') }}
   {% endif %}
 night_rgb_selected: >-
-  {{ (enable_adaptive | bool)
-     and (night_adaptive_enabled | bool)
+  {{ (night_adaptive_enabled | bool)
      and night_mode_light_type == 'color'
      and night_mode_entity_id not in ['', none] }}
-night_adaptive_active: >-
-  {{ (enable_adaptive | bool)
-     and (night_adaptive_enabled | bool)
+night_lighting_active: >-
+  {{ (night_adaptive_enabled | bool)
      and (night_active | bool)
      and (night_mode_light_type != 'color' or (night_mode_entity_active | bool)) }}
 color_modes: ['xy', 'hs', 'rgb', 'rgbw', 'rgbww']

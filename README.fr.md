@@ -71,7 +71,7 @@ L'éclairage adaptatif modifie les paramètres des éclairages tout au long de l
 
 #### Activer l'éclairage adaptatif
 
-La case doit être cochée pour que l'automatisation adapte les paramètres des éclairages sélectionnés. Sans cela, l'automatisation se contentera d'allumer et éteindre les lumières. 
+Cochez cette case pour que l’automatisation adapte la luminosité et la température des éclairages selon la course du soleil.
 
 #### Paramètres de luminosité et température
 
@@ -83,7 +83,7 @@ Quand l'éclairage adaptatif allume plusieurs lumières ou réapplique les régl
 
 #### Entité de contrôle
 
-Même principe que pour l'allumage et l'extinction automatique, choisissez une entité de type entrée logique (`input_boolean`) qui désactivera l'éclairage adaptatif si elle est elle-même désactivée. Le cas échéant, le dernier réglage sera maintenu tant qu'elle restera inactive.
+Choisissez une entrée logique (`input_boolean`) pour suspendre l’éclairage adaptatif quand elle est désactivée. L’allumage, l’extinction et les réglages nocturnes restent disponibles.
 
 Les deux options suivantes sont liées à celle-ci : 
 
@@ -96,9 +96,9 @@ Ces deux options peuvent être activées en même temps, auquel cas les lumière
 
 Sélectionnez une entité de type météo pour activer un léger ajustement de la température de blanc et de la luminosité en fonction des conditions météorologiques. C'est subtil, mais les lumières seront un petit peu moins lumineuses et un petit peu plus chaudes que les valeurs maximales sélectionnées lorsqu'il fait mauvais temps.
 
-### Détection de la nuit
+### Entité de mode nuit
 
-Une **entité de mode nuit** configurée détermine la période. Lorsqu’elle est active, il fait nuit. Sinon, le blueprint applique les règles de jour. Si le champ est vide, le soleil sert de repli par défaut. La nuit commence quand il passe sous l’horizon.
+Dans les réglages principaux, une **entité de mode nuit** active indique qu’il fait nuit. Si le champ est vide, la nuit commence lorsque le soleil passe sous l’horizon.
 
 ### Allumage sur détection
 
@@ -109,16 +109,16 @@ Choisissez **Jour uniquement** (par défaut), **Nuit uniquement** ou **Jour et n
 
 L’allumage par interrupteur reste disponible à toute heure. Pour un couloir qui doit s’allumer à chaque passage la nuit et seulement quand il fait sombre en journée, choisissez **Jour et nuit** et configurez le seuil et les capteurs de luminosité.
 
-### Éclairage de nuit
+### Éclairage nocturne
 
-Activez l’éclairage adaptatif, puis cochez **Réglages spécifiques la nuit** et choisissez une luminosité. Le sélecteur **Blanc ou couleur la nuit** affiche le réglage de température ou le choix de couleur selon l’onglet sélectionné. Réglez l’onglet **Blanc** avant de passer à **Couleur** si certaines lampes utilisent une température de blanc.
+Cochez **Réglages spécifiques** et choisissez une luminosité. Le sélecteur **Blanc ou couleur** affiche la température ou le choix de couleur selon l’onglet sélectionné. Réglez l’onglet **Blanc** avant de passer à **Couleur** si certaines lampes utilisent une température de blanc. Ces réglages s’appliquent aussi lorsque l’éclairage adaptatif est désactivé.
 
 - **Blanc** (par défaut) applique la température choisie pendant la période de nuit.
-- **Couleur** applique la teinte choisie aux lampes compatibles uniquement lorsque l’entité de mode nuit est active. Pendant ce temps, les lampes qui acceptent seulement une température de blanc utilisent celle de l’onglet **Blanc**.
+- **Couleur** propose le rouge par défaut et applique la teinte choisie aux lampes compatibles uniquement lorsque l’entité de mode nuit est active. Pendant ce temps, les lampes qui acceptent seulement une température de blanc utilisent celle de l’onglet **Blanc**.
 
-En dehors de ces réglages spécifiques, le couloir utilise l’éclairage adaptatif habituel. C’est aussi le cas si vous choisissez **Couleur** et utilisez le soleil pour détecter la nuit.
+En dehors de ces réglages spécifiques, l’éclairage suit la courbe habituelle si l’adaptatif est actif. Lorsque l’adaptatif est désactivé, les lampes peuvent conserver leurs derniers réglages.
 
-Le sélecteur nécessite Home Assistant 2026.1 ou ultérieur. Les anciennes valeurs de blanc et de couleur restent actives jusqu’à ce que vous utilisiez le nouveau sélecteur.
+Le sélecteur nécessite Home Assistant 2026.1 ou ultérieur. Si votre couleur était encore renseignée dans l’ancien champ, sélectionnez-la à nouveau dans **Blanc ou couleur**.
 
 ## Limites
 

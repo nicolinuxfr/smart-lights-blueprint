@@ -43,6 +43,15 @@ control_entities_off:
     entity:
       domain: input_boolean
       multiple: true
+night_mode_entity:
+  name: "[[input.night_mode_entity.name]]"
+  description: "[[input.night_mode_entity.description]]"
+  default: ""
+  selector:
+    entity:
+      filter:
+        - domain: input_boolean
+        - domain: binary_sensor
 adaptive_section:
   name: "[[section.adaptive.settings]]"
   icon: mdi:white-balance-sunny
@@ -125,27 +134,6 @@ adaptive_section:
       selector:
         entity:
           domain: weather
-night_detection_section:
-  name: "[[section.night.detection]]"
-  icon: mdi:weather-night
-  description: "[[section.night.detection.description]]"
-  collapsed: true
-  input:
-    night_mode_entity:
-      name: "[[input.night_mode_entity.name]]"
-      description: "[[input.night_mode_entity.description]]"
-      default: ""
-      selector:
-        entity:
-          filter:
-            - domain: input_boolean
-            - domain: binary_sensor
-    use_ha_sun_night:
-      name: "[[input.use_ha_sun_night.name]]"
-      description: "[[input.use_ha_sun_night.description]]"
-      default: true
-      selector:
-        boolean:
 auto_on_section:
   name: "[[section.auto_on.settings]]"
   icon: mdi:motion-sensor
@@ -210,7 +198,10 @@ night_section:
     night_mode_kelvin:
       name: "[[input.night_mode_appearance.name]]"
       description: "[[input.night_mode_appearance.description]]"
-      default: 2200
+      default:
+        active_choice: "[[input.night_mode_light_type.option.white]]"
+        "[[input.night_mode_light_type.option.white]]": 2200
+        "[[input.night_mode_light_type.option.color]]": [255, 0, 0]
       selector:
         choose:
           choices:
@@ -223,25 +214,3 @@ night_section:
             "[[input.night_mode_light_type.option.color]]":
               selector:
                 color_rgb:
-legacy_night_section:
-  name: "[[section.night.legacy]]"
-  description: "[[section.night.legacy.description]]"
-  collapsed: true
-  input:
-    night_mode_light_type:
-      name: "[[input.night_mode_light_type.name]]"
-      description: "[[input.night_mode_light_type.description]]"
-      default: white
-      selector:
-        select:
-          options:
-            - value: white
-              label: "[[input.night_mode_light_type.option.white]]"
-            - value: color
-              label: "[[input.night_mode_light_type.option.color]]"
-    night_mode_rgb:
-      name: "[[input.night_mode_rgb.name]]"
-      description: "[[input.night_mode_rgb.description]]"
-      default: [255, 0, 0]
-      selector:
-        color_rgb:

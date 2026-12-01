@@ -71,7 +71,7 @@ Adaptive lighting changes the light settings throughout the day by following the
 
 #### Enable adaptive lighting
 
-This box must be checked for the automation to adapt the settings of the selected lights. Otherwise, the automation only turns the lights on and off.
+Enable this setting to adapt the brightness and white temperature of the selected lights as the sun moves.
 
 #### Brightness and temperature settings
 
@@ -83,7 +83,7 @@ When adaptive lighting turns several lights on or reapplies settings after an ad
 
 #### Control entity
 
-Same principle as with automatic turn-on and turn-off: choose an `input_boolean` entity that disables adaptive lighting when it is itself disabled. In that case, the last setting is kept as long as it stays inactive.
+Choose an `input_boolean` helper to pause adaptive lighting when it is off. Automatic turn-on, turn-off, and the night lighting settings are still available.
 
 The following two options are tied to it:
 
@@ -96,9 +96,9 @@ These two options can be enabled at the same time. In that case, the lights retu
 
 Select a weather entity to enable a slight adjustment to white temperature and brightness based on the weather conditions. It is subtle, but the lights become a little dimmer and a little warmer than the selected maximum values when the weather is poor.
 
-### Night detection
+### Night mode entity
 
-A configured **Night mode entity** determines the period. When the entity is on, the blueprint uses the night rules. Otherwise, it uses the day rules. If the field is empty, the sun is the default fallback. Night starts when it goes below the horizon.
+In the main settings, the **Night mode entity** indicates night when it is on. If the field is empty, night starts when the sun goes below the horizon.
 
 ### Turn-on on detection
 
@@ -111,14 +111,14 @@ Switch-controlled turn-on remains available at any time. For a hallway that shou
 
 ### Night lighting
 
-Enable adaptive lighting, then turn on **Specific settings at night** and choose a brightness. The **Night white or color** selector displays the temperature control or the color picker depending on the selected tab. Set the **White** tab before switching to **Color** if some lights use a white temperature.
+Turn on **Specific settings** and choose a brightness. The **White or color** selector displays the temperature control or the color picker depending on the selected tab. Set the **White** tab before switching to **Color** if some lights use a white temperature. These settings also apply when adaptive lighting is disabled.
 
 - **White** (the default) applies the selected temperature during the night period.
-- **Color** applies the selected hue to compatible lights only while the night mode entity is on. Lights that only support white temperature use the setting on the **White** tab during that time.
+- **Color** defaults to red and applies the selected hue to compatible lights only while the night mode entity is on. Lights that only support white temperature use the setting on the **White** tab during that time.
 
-The usual adaptive settings apply whenever the specific night settings do not apply. This includes choosing **Color** while using the sun to detect night.
+Outside these night settings, lights follow the usual adaptive curve if adaptive lighting is active. When adaptive lighting is disabled, lights may retain their last settings.
 
-The selector requires Home Assistant 2026.1 or later. Previously saved white and color settings remain active until you use the new selector.
+The selector requires Home Assistant 2026.1 or later. If your color was still set in the previous field, select it again in **White or color**.
 
 ## Limitations
 
