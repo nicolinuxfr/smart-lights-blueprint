@@ -96,28 +96,29 @@ These two options can be enabled at the same time. In that case, the lights retu
 
 Select a weather entity to enable a slight adjustment to white temperature and brightness based on the weather conditions. It is subtle, but the lights become a little dimmer and a little warmer than the selected maximum values when the weather is poor.
 
-### Night mode
+### Night detection
 
-This section controls when sensors can turn lights on and which lighting settings apply at night.
+A configured **Night mode entity** determines the period. When the entity is on, the blueprint uses the night rules. Otherwise, it uses the day rules. If the field is empty, the sun is the default fallback. Night starts when it goes below the horizon.
 
-#### Automatic turn-on
+### Turn-on on detection
 
-Choose **Turn-on during the day** (the default), **Turn-on at night**, or **Always turn on**. For automatic turn-on, any one of the configured criteria is enough to count as night:
+Choose **Day only** (the default), **Night only**, or **Day and night**. When the period allows turn-on, a detection follows these rules.
 
-- **Sun position**: the sun is below the horizon, if the option is enabled.
-- **Illuminance sensors**: the measured illuminance is below the threshold (30 lux by default). If several sensors are selected, their readings are averaged.
-- **Night mode entity**: the selected helper (`input_boolean`) or binary sensor (`binary_sensor`) is on.
+- **During the day**, lights can turn on if the reading is below the **Daytime illuminance threshold** (30 lux by default). The blueprint averages available readings. With an active threshold, a detection can turn the lights on only if a valid reading is available. Leave the sensor list empty or set the threshold to 0 to disable this condition.
+- **At night**, each detection can turn the lights on regardless of measured illuminance.
 
-Switch-controlled turn-on remains available at any time. The illuminance threshold applies only to automatic turn-on.
+Switch-controlled turn-on remains available at any time. For a hallway that should turn on whenever someone passes at night and only when it is dark during the day, choose **Day and night** and configure the illuminance sensors and threshold.
 
-#### Specific settings at night
+### Night lighting
 
-Enable adaptive lighting, then turn on **Specific settings at night** and choose a brightness and light type.
+Enable adaptive lighting, then turn on **Specific settings at night** and choose a brightness. The **Night white or color** selector displays the temperature control or the color picker depending on the selected tab. Set the **White** tab before switching to **Color** if some lights use a white temperature.
 
-- **White** (the default): choose a white temperature. It applies when the night mode entity is on or the sun is below the horizon with the sun option enabled.
-- **Color**: choose a color. It applies to compatible lights only while the night mode entity is on. Lights that support white temperature only use the configured white temperature during that time.
+- **White** (the default) applies the selected temperature during the night period.
+- **Color** applies the selected hue to compatible lights only while the night mode entity is on. Lights that only support white temperature use the setting on the **White** tab during that time.
 
-The usual adaptive settings resume when the night settings stop applying. For example, with **Turn-on at night** and **Color**, a dark room can allow automatic turn-on while the night mode entity is off. In that case, the lights turn on with adaptive white light.
+The usual adaptive settings apply whenever the specific night settings do not apply. This includes choosing **Color** while using the sun to detect night.
+
+The selector requires Home Assistant 2026.1 or later. Previously saved white and color settings remain active until you use the new selector.
 
 ## Limitations
 

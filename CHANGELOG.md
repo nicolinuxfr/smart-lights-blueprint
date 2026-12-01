@@ -1,8 +1,13 @@
 # Changelog
 
+## 2026.12.1
+
+- Big reorganisation of the form.
+
 ## 2026.12
 
 - Change the way night mode is handled. It's a specific setting now, and you can set a color (like red). Only activated with the night entity, not the sun or lux for now.
+
 
 ## 2026.7
 

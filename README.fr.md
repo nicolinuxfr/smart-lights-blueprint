@@ -96,28 +96,29 @@ Ces deux options peuvent être activées en même temps, auquel cas les lumière
 
 Sélectionnez une entité de type météo pour activer un léger ajustement de la température de blanc et de la luminosité en fonction des conditions météorologiques. C'est subtil, mais les lumières seront un petit peu moins lumineuses et un petit peu plus chaudes que les valeurs maximales sélectionnées lorsqu'il fait mauvais temps.
 
-### Mode nuit
+### Détection de la nuit
 
-Cette section définit quand les capteurs peuvent allumer les lumières et quels réglages d’éclairage appliquer la nuit.
+Une **entité de mode nuit** configurée détermine la période. Lorsqu’elle est active, il fait nuit. Sinon, le blueprint applique les règles de jour. Si le champ est vide, le soleil sert de repli par défaut. La nuit commence quand il passe sous l’horizon.
 
-#### Allumage automatique
+### Allumage sur détection
 
-Choisissez **Allumage la journée** (par défaut), **Allumage la nuit** ou **Allumage permanent**. Pour cet allumage, un seul des critères configurés suffit pour qu’il fasse nuit :
+Choisissez **Jour uniquement** (par défaut), **Nuit uniquement** ou **Jour et nuit**. Quand la période autorise l’allumage, une détection applique ces règles.
 
-- **Position du soleil** : le soleil est sous l’horizon, si l’option est activée.
-- **Capteurs de luminosité** : la mesure est inférieure au seuil (30 lux par défaut). Si plusieurs capteurs sont sélectionnés, leur moyenne est utilisée.
-- **Entité de mode nuit** : l’entrée logique (`input_boolean`) ou le capteur binaire (`binary_sensor`) est actif.
+- **En journée**, les lumières peuvent s’allumer si la mesure est inférieure au **seuil de luminosité en journée** (30 lux par défaut). Le blueprint utilise la moyenne des mesures disponibles. Avec un seuil actif, une détection autorise l’allumage seulement si une mesure valide est disponible. Laissez la liste des capteurs vide ou réglez le seuil sur 0 pour désactiver cette condition.
+- **La nuit**, chaque détection peut allumer les lumières quelle que soit la luminosité mesurée.
 
-L’allumage par interrupteur reste disponible à toute heure. Le seuil de luminosité sert uniquement à l’allumage automatique.
+L’allumage par interrupteur reste disponible à toute heure. Pour un couloir qui doit s’allumer à chaque passage la nuit et seulement quand il fait sombre en journée, choisissez **Jour et nuit** et configurez le seuil et les capteurs de luminosité.
 
-#### Réglages spécifiques la nuit
+### Éclairage de nuit
 
-Activez l’éclairage adaptatif, puis cochez **Réglages spécifiques la nuit** et choisissez une luminosité et un type d’éclairage.
+Activez l’éclairage adaptatif, puis cochez **Réglages spécifiques la nuit** et choisissez une luminosité. Le sélecteur **Blanc ou couleur la nuit** affiche le réglage de température ou le choix de couleur selon l’onglet sélectionné. Réglez l’onglet **Blanc** avant de passer à **Couleur** si certaines lampes utilisent une température de blanc.
 
-- **Blanc** (par défaut) : choisissez une température de blanc. Elle s’applique quand l’entité de mode nuit est active ou quand le soleil est sous l’horizon si l’option solaire est activée.
-- **Couleur** : choisissez une couleur. Elle s’applique aux lampes compatibles uniquement quand l’entité de mode nuit est active. Pendant ce temps, les lampes qui acceptent un réglage des blancs utilisent la température choisie si elles ne peuvent pas afficher la couleur.
+- **Blanc** (par défaut) applique la température choisie pendant la période de nuit.
+- **Couleur** applique la teinte choisie aux lampes compatibles uniquement lorsque l’entité de mode nuit est active. Pendant ce temps, les lampes qui acceptent seulement une température de blanc utilisent celle de l’onglet **Blanc**.
 
-L’éclairage adaptatif reprend ses réglages habituels quand le réglage de nuit cesse de s’appliquer. Par exemple, avec **Allumage la nuit** et **Couleur**, une pièce sombre peut autoriser l’allumage automatique même si l’entité de mode nuit est inactive. Dans ce cas, les lumières s’allument avec le blanc adaptatif.
+En dehors de ces réglages spécifiques, le couloir utilise l’éclairage adaptatif habituel. C’est aussi le cas si vous choisissez **Couleur** et utilisez le soleil pour détecter la nuit.
+
+Le sélecteur nécessite Home Assistant 2026.1 ou ultérieur. Les anciennes valeurs de blanc et de couleur restent actives jusqu’à ce que vous utilisiez le nouveau sélecteur.
 
 ## Limites
 
