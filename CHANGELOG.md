@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.2
+
+- Bug fix for Spook.
+
 ## 2026.12.1
 
 - Big reorganisation of the form.

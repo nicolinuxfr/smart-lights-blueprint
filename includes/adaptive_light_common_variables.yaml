@@ -27,5 +27,3 @@ clamped_kelvin: >
   {% else %}
     {{ effective_kelvin | int(0) }}
   {% endif %}
-clamped_mired: >
-  {{ (1000000 / [clamped_kelvin | float(1), 1] | max) | round(0) | int }}
